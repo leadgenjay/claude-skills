@@ -74,12 +74,18 @@ test('welcome token: exactly one message whose whole text is the token', () => {
   assert.equal(campaignFacts(campaign({ messages: [WELCOME_TOKEN, 'Just checking in'] })).welcomeTokenOk, false, 'a follow-up');
   assert.equal(campaignFacts(campaign({ messages: [] })).welcomeTokenOk, false, 'no message');
   assert.equal(campaignFacts(campaign({ messages: [`Hi! ${WELCOME_TOKEN}`] })).welcomeTokenOk, false, 'extra text');
-  assert.equal(campaignFacts(campaign({ messages: ['{{ welcome_message }}'] })).welcomeTokenOk, false, 'no CUSTOM. prefix');
+  assert.equal(campaignFacts(campaign({ messages: ['{{ WELCOME_MESSAGE }}'] })).welcomeTokenOk, false, 'no CUSTOM. prefix');
 });
 
-test('welcome token: the variable name matches case-insensitively, with inner whitespace and outer padding', () => {
-  for (const t of ['{{CUSTOM.WELCOME_MESSAGE}}', '{{custom.welcome_message}}', '{{ CUSTOM.welcome_message }}', `  ${WELCOME_TOKEN}\n`]) {
+test('welcome token: the exact upper-case token is accepted, with outer padding', () => {
+  for (const t of ['{{CUSTOM.WELCOME_MESSAGE}}', `  ${WELCOME_TOKEN}\n`]) {
     assert.equal(campaignFacts(campaign({ messages: [t] })).welcomeTokenOk, true, t);
+  }
+});
+
+test('welcome token: other cases and inner whitespace are refused (changed 2026-12-03: AimFox renders only the upper-case name)', () => {
+  for (const t of ['{{CUSTOM.welcome_message}}', '{{custom.welcome_message}}', '{{ CUSTOM.WELCOME_MESSAGE }}']) {
+    assert.equal(campaignFacts(campaign({ messages: [t] })).welcomeTokenOk, false, t);
   }
 });
 
@@ -101,7 +107,7 @@ test('no flows: every step fact is null and there is no fingerprint; stop on rep
 test('fingerprint moves with message text, delay, note and InMail; not with state or audience', () => {
   const fp = campaignFacts(campaign()).fingerprint;
   assert.match(fp, /^flows:[0-9a-f]{8}$/);
-  assert.notEqual(campaignFacts(campaign({ messages: ['{{ CUSTOM.welcome_message }}'] })).fingerprint, fp, 'message text');
+  assert.notEqual(campaignFacts(campaign({ messages: ['{{ CUSTOM.WELCOME_MESSAGE }}'] })).fingerprint, fp, 'message text');
   assert.notEqual(campaignFacts(campaign({ note: 'Hi' })).fingerprint, fp, 'invite note');
   assert.notEqual(campaignFacts(campaign({ inmail: true })).fingerprint, fp, 'InMail switch');
   const delayed = campaign();
@@ -117,8 +123,8 @@ test('audienceEntry: urn from urn only, id is the lead id, state lowercased', ()
   assert.deepEqual(audienceEntry({}), { urn: null, publicId: null, leadId: null, state: null });
 });
 
-test('welcomeFrom finds the variable whatever its case', () => {
-  assert.equal(welcomeFrom({ welcome_message: 'a' }), 'a');
+test('welcomeFrom requires the exact upper-case key WELCOME_MESSAGE', () => {
+  assert.equal(welcomeFrom({ welcome_message: 'a' }), undefined);
   assert.equal(welcomeFrom({ AUTHOR: 'x', WELCOME_MESSAGE: 'b' }), 'b');
   assert.equal(welcomeFrom({ AUTHOR: 'x' }), undefined);
   assert.equal(welcomeFrom(null), undefined);

@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { WELCOME_TOKEN } from '../../scripts/lib/aimfox.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const CLI = path.resolve(HERE, '../../scripts/prospector.mjs');
@@ -96,7 +97,7 @@ export const reqs = (log, method, ...parts) => {
 };
 export const bodyOf = (entry) => (entry?.body ? JSON.parse(entry.body) : undefined);
 
-export const WELCOME_TOKEN = '{{CUSTOM.welcome_message}}';
+export { WELCOME_TOKEN };
 
 // campaign.flows as GET /campaigns/:id returns them (docs/aimfox-api.md): the PRIMARY_CONNECT flow
 // carries the invite note (template null = blank) and the messages after acceptance; the two
@@ -116,7 +117,7 @@ export const flows = ({ note = null, messages = [WELCOME_TOKEN] } = {}) => [
 export const campaign = (state, over = {}) => ({
   id: CAMPAIGN, name: 'LinkedIn prospector', state, type: 'list', outreach_type: 'connect',
   target_count: 0, audience_size: 0, completion: 0, uses_connection_note: false,
-  custom_variable_keys: [{ name: 'welcome_message', value: WELCOME_TOKEN }],
+  custom_variable_keys: [{ name: 'WELCOME_MESSAGE', value: WELCOME_TOKEN }],
   inmail_optimization: false, flows: flows(), ...over,
 });
 

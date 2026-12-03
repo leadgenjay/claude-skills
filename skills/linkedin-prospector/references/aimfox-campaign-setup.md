@@ -35,7 +35,7 @@ In short, the finished campaign has:
 
 - a Connect step with no note, and an empty connect optimization step;
 - exactly one message after the connection is accepted, whose whole text is
-  `{{CUSTOM.welcome_message}}`;
+  `{{CUSTOM.WELCOME_MESSAGE}}` (changed 2026-12-03: AimFox renders only the upper-case name);
 - InMail optimization turned off.
 
 ## Manual fallback
@@ -66,8 +66,10 @@ under 20%.
 day reads as natural). The message text is exactly this and nothing else:
 
 ```
-{{CUSTOM.welcome_message}}
+{{CUSTOM.WELCOME_MESSAGE}}
 ```
+
+The name is upper-case (changed 2026-12-03: AimFox renders only the upper-case name); the lower-case spelling shows "Missing variable" in the AimFox preview.
 
 No greeting before it, no sign-off after it, no space or line break around it. The skill
 already wrote a complete message for each person and stored it in that variable. Anything you
@@ -116,7 +118,7 @@ After the first batch is in, Claude shows you this checklist:
 |---|---|
 | Connect step | The note is empty. |
 | Connect optimization step | No note and no messages. |
-| Message step | Exactly one message after acceptance, whose text is exactly `{{CUSTOM.welcome_message}}`. |
+| Message step | Exactly one message after acceptance, whose text is exactly `{{CUSTOM.WELCOME_MESSAGE}}` (changed 2026-12-03: AimFox renders only the upper-case name). |
 | InMail optimization | Turned off. |
 | Stop on reply (information only) | Aimfox does not report this. If your campaign has the setting, turn it on. (Observed: leads who replied ended their sequence.) |
 

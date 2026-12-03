@@ -25,7 +25,7 @@ const finishOk = { method: 'PATCH', urlPattern: rx('/rest/v1/li_prospects?', 'st
 // GET /campaigns/:id/custom-variables/:urn, as documented on docs.aimfox.com.
 const varsBody = (urn, variables) => ({ status: 'ok', custom_variable_keys: Object.keys(variables), custom_variables: { target_urn: urn, variables } });
 const customVars = (urn, value) => ({
-  method: 'GET', urlPattern: `${rx(`${C}/custom-variables/${urn}`)}$`, body: varsBody(urn, { welcome_message: value }),
+  method: 'GET', urlPattern: `${rx(`${C}/custom-variables/${urn}`)}$`, body: varsBody(urn, { WELCOME_MESSAGE: value }),
 });
 // POST /campaigns/:id/audience/multiple, as documented: added profiles, failed ones, and why.
 const addResult = ({ profiles = [], failed = [], failedReason = {} } = {}) => ({
@@ -305,7 +305,7 @@ test('first batch into a PAUSED campaign: enrolled, awaiting_start recorded, che
   assert.ok(state.awaiting_start);
   assert.equal(state.confirmed_at, null);
   assert.match(res.stdout, /Connect step has no note/);
-  assert.match(res.stdout, /exactly one message after acceptance, and its whole text is \{\{CUSTOM\.welcome_message\}\}: looks right/);
+  assert.match(res.stdout, /exactly one message after acceptance, and its whole text is \{\{CUSTOM\.WELCOME_MESSAGE\}\}: looks right/);
   assert.match(res.stdout, /InMail optimization is OFF: looks right/);
   assert.match(res.stdout, /connect optimization step has no note and no messages: looks right/);
   assert.match(res.stdout, /Stop on reply: Aimfox does not report this\. If your campaign has the setting, turn it on\. \(Observed: leads who replied ended their sequence\.\)/);
@@ -487,7 +487,7 @@ test('push refuses a campaign with a follow-up message after the welcome', () =>
   ]);
   assert.notEqual(res.status, 0);
   assert.equal(audienceAdds(res.log).length, 0);
-  assert.match(res.stderr, /exactly one message whose whole text is \{\{CUSTOM\.welcome_message\}\}/);
+  assert.match(res.stderr, /exactly one message whose whole text is \{\{CUSTOM\.WELCOME_MESSAGE\}\}/);
 });
 
 test('a CREATED (never started) campaign is treated as paused: batch enrolled, Start asked for', () => {
@@ -816,7 +816,7 @@ test('read-back reads custom_variables.variables, and the flat shape Aimfox retu
   const ok = runPush(makeHome(), ['push'], [
     stateRow([]), campaignGet(PAUSED), pushingRows([]),
     approvedRows([prospect(1)]), welcomes([welcomeRow(1)]), claimOk, addOk(1),
-    { method: 'GET', urlPattern: `${rx(`${C}/custom-variables/u1`)}$`, body: varsBody('u1', { welcome_message: welcomeBody(1) }) },
+    { method: 'GET', urlPattern: `${rx(`${C}/custom-variables/u1`)}$`, body: varsBody('u1', { WELCOME_MESSAGE: welcomeBody(1) }) },
     finishOk,
   ]);
   assert.equal(ok.status, 0, ok.stderr);
@@ -833,6 +833,18 @@ test('read-back reads custom_variables.variables, and the flat shape Aimfox retu
   assert.equal(flat.status, 0, flat.stderr);
   assert.equal(reqs(flat.log, 'DELETE', `${C}/audience/u1`).length, 0, 'the lead stays in');
   assert.deepEqual(patchesTo(flat.log, 'id=eq.1', 'status=eq.pushing'), [{ status: 'pushed', aimfox_lead_urn: 'u1' }]);
+
+  // Changed 2026-12-03: the nested shape under a lower-case key is a mismatch, like the flat one.
+  const lower = runPush(makeHome(), ['push'], [
+    stateRow([]), campaignGet(PAUSED), pushingRows([]),
+    approvedRows([prospect(1)]), welcomes([welcomeRow(1)]), claimOk, addOk(1),
+    { method: 'GET', urlPattern: `${rx(`${C}/custom-variables/u1`)}$`, body: varsBody('u1', { welcome_message: welcomeBody(1) }) },
+    { method: 'DELETE', urlPattern: rx(`${C}/audience/u1`), body: null },
+    finishOk,
+  ]);
+  assert.equal(lower.status, 0, lower.stderr);
+  assert.equal(reqs(lower.log, 'DELETE', `${C}/audience/u1`).length, 1, 'the lead comes out');
+  assert.deepEqual(patchesTo(lower.log, 'id=eq.1', 'status=eq.pushing').map((b) => b.status), ['push_failed']);
 
   // The documented wrapper without its variables object is still an unexpected shape.
   const bad = runPush(makeHome(), ['push'], [
