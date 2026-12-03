@@ -15,9 +15,12 @@ export const AIMFOX_TIMEOUT_MS = 90000;
 
 // The custom variable the campaign's one message step renders. Aimfox writes custom variables as
 // {{CUSTOM.NAME}} (docs/aimfox-api.md), so the message text is exactly WELCOME_TOKEN.
+// Observed 2026-12-03: with the lower-case token the flow preview said "Missing variable"; with the
+// upper-case one it rendered. AimFox stores the key upper-cased (template_variables lists WELCOME_MESSAGE).
 export const WELCOME_VARIABLE = 'welcome_message';
-export const WELCOME_TOKEN = '{{CUSTOM.welcome_message}}';
-const WELCOME_TOKEN_RE = /^\{\{\s*CUSTOM\.welcome_message\s*\}\}$/i;
+export const WELCOME_TOKEN = '{{CUSTOM.WELCOME_MESSAGE}}';
+const WELCOME_TOKEN_RE = /^\{\{CUSTOM\.WELCOME_MESSAGE\}\}$/;
+const WELCOME_STORED_KEY = 'WELCOME_MESSAGE';
 
 export class AimfoxError extends Error {
   constructor(message, status, body) {
@@ -254,11 +257,10 @@ export async function getCustomVariables(campaignId, urn) {
   return cv;
 }
 
-// The welcome value out of getCustomVariables' result, matched on the name case-insensitively:
-// the live workspace lists its custom variables uppercased (AUTHOR, POST_SUMMARY).
+// The welcome value out of getCustomVariables' result, under the exact stored key WELCOME_MESSAGE:
+// the one name the campaign's token renders (changed 2026-12-03). A lower-case key is a mismatch.
 export function welcomeFrom(variables) {
-  const key = Object.keys(variables ?? {}).find((k) => k.toLowerCase() === WELCOME_VARIABLE);
-  return key === undefined ? undefined : variables[key];
+  return variables?.[WELCOME_STORED_KEY];
 }
 
 // ---- blacklist ----------------------------------------------------------------------------------

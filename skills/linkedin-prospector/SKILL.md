@@ -79,7 +79,7 @@ node "$P" create-campaign --campaign <id>
 The first command creates an empty list/connect campaign using the sole account (or explicit
 `--account <id>`). The second repairs the specified inactive campaign; ACTIVE and RUNNING states are refused. These
 prospector setup commands write directly. They clear the primary connection note, keep exactly
-one message with complete text `{{CUSTOM.welcome_message}}` and delay `1`, then run the existing
+one message with complete text `{{CUSTOM.WELCOME_MESSAGE}}` (changed 2026-12-03: AimFox renders only the upper-case name) and delay `1`, then run the existing
 campaign checks on a fresh v2 read. The delay is in hours (the web app's default is 24), so `1`
 means one hour after acceptance. A failed final read or check
 is a failure, even when earlier writes succeeded; inspect the returned campaign id before retrying.
@@ -209,7 +209,7 @@ confirmation. `push --start` is an old alias that now does exactly what `push` d
 
 **First batch.** The campaign must be paused. After adding the leads, `push` prints a
 four-item checklist (Connect step has no note, the connect optimization step is empty, exactly
-one message after acceptance and it is exactly `{{CUSTOM.welcome_message}}`, InMail optimization
+one message after acceptance and it is exactly `{{CUSTOM.WELCOME_MESSAGE}}` (changed 2026-12-03: AimFox renders only the upper-case name), InMail optimization
 is off) and a note that Aimfox does not report stop on reply, marking each "looks right", "WRONG", or "Aimfox does not say, check it", plus one real
 prospect's welcome to compare with the Aimfox preview. It ends by asking the user to open
 Aimfox, check the four, and press Start themselves, and it puts an

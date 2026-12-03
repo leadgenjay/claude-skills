@@ -115,7 +115,7 @@ Extracted from docs.aimfox.com on 2026-10-03. Audience writes below were not exe
 - **GET /campaigns/:id/custom-variables/:urn**. `{status, custom_variable_keys: [...],
   custom_variables: {target_urn, variables: {NAME: value}}}`. Live on 2026-10-06 it answered flat
   instead: `{status, custom_variables: {WELCOME_MESSAGE: value}}`. Push reads either shape and
-  matches the welcome's name case-insensitively (the docs show `CUSTOM_MESSAGE` and `first name`).
+  requires the exact key `WELCOME_MESSAGE` (changed 2026-12-03: a lower-case key is a mismatch). AimFox upper-cases custom-variable keys on storage: a key sent as `welcome_message` is read back as `WELCOME_MESSAGE` (the docs show `CUSTOM_MESSAGE` and `first name`).
 - **DELETE /campaigns/:id/audience/:urn**. The last part is the urn OR the public identifier.
 - **POST /blacklist/:urn** (no body), or **POST /blacklist** `{urls: [profile url]}`.
 - **POST /campaigns** creates the shell. The supplied live observation requires `name`,
@@ -172,7 +172,7 @@ The implemented repair avoids the unconfirmed message-index convention: if the f
 is wrong, it removes messages from the end and appends the exact replacement.
 
 The configured primary flow has `template: null` and exactly one message whose complete text
-is `{{CUSTOM.welcome_message}}`, type `MESSAGE_TEMPLATE`, delay `1`. Delay units are unconfirmed;
+is `{{CUSTOM.WELCOME_MESSAGE}}` (changed 2026-12-03: AimFox renders only the upper-case name), type `MESSAGE_TEMPLATE`, delay `1`. Delay units are unconfirmed;
 `1` is the value requested in the brief, not a verified number of hours or days. Extra messages
 are removed from the end. An existing campaign with InMail optimization or other incompatible
 flows must be fixed manually if the final checks refuse it: no campaign-state/settings PATCH

@@ -75,7 +75,7 @@ node "$HOME/.claude/skills/linkedin-prospector/scripts/prospector.mjs" create-ca
 ```
 
 This command writes the empty campaign and its steps directly. It creates a blank connection
-request and exactly one message after acceptance: `{{CUSTOM.welcome_message}}`. InMail
+request and exactly one message after acceptance: `{{CUSTOM.WELCOME_MESSAGE}}` (changed 2026-12-03: AimFox renders only the upper-case name). InMail
 optimization is off on a new campaign. It reads the settings back before reporting success,
 prints the campaign id, and tells you to put it in `config.json` as `aimfox_campaign_id`.
 It never adds people or presses Start. If multiple accounts are available, select the exact
@@ -112,7 +112,7 @@ The skill never starts the campaign. You do, in Aimfox. Claude shows you a short
 
 1. the Connect step has no note;
 2. the connect optimization step has no note and no messages;
-3. there is exactly one message after acceptance, and it is exactly `{{CUSTOM.welcome_message}}`;
+3. there is exactly one message after acceptance, and it is exactly `{{CUSTOM.WELCOME_MESSAGE}}` (changed 2026-12-03: AimFox renders only the upper-case name);
 4. InMail optimization is off.
 
 Aimfox does not report stop on reply. If your campaign has the setting, turn it on.

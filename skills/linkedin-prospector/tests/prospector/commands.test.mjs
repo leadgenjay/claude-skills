@@ -82,7 +82,7 @@ test('setup-check probes claim_send, and a schema without it fails at setup', ()
   const ok = run(makeHome(), ['setup-check'], [{ method: 'POST', urlPattern: rx('/rest/v1/rpc/'), body: 'busy' }, ...base]);
   assert.equal(ok.status, 0, ok.stdout + ok.stderr);
   assert.match(ok.stdout, /ok +Aimfox key: 1 account\(s\)/);
-  assert.match(ok.stdout, /ok +Aimfox campaign: state PAUSED; one message step, exactly \{\{CUSTOM\.welcome_message\}\}: yes; connect note blank: yes; connect optimization empty: yes; InMail optimization off: NO; stop on reply: not reported by Aimfox; change detection: available/);
+  assert.match(ok.stdout, /ok +Aimfox campaign: state PAUSED; one message step, exactly \{\{CUSTOM\.WELCOME_MESSAGE\}\}: yes; connect note blank: yes; connect optimization empty: yes; InMail optimization off: NO; stop on reply: not reported by Aimfox; change detection: available/);
   assert.deepEqual(bodyOf(reqs(ok.log, 'POST', 'rpc/claim_send')[0]), { p_id: -1 });
   for (const fn of ['daily_count', 'claim_message', 'claim_send', 'finish_message', 'unanswered_streak']) {
     assert.match(ok.stdout, new RegExp(`ok +function ${fn}: exists`));
