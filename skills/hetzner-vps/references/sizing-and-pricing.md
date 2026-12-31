@@ -7,14 +7,13 @@ region decides which sizes exist at all.
 
 ## The three-state availability model, which is where quotes go wrong
 
-`/v1/datacenters` returns three lists per datacenter, and only one of them means "you can order
-this":
+(changed 2026-12-30: this read `/v1/datacenters`, which Hetzner removed on 2026-06-02 and which now
+answers 410.) Each type in `/v1/server_types` carries a `locations` list, and it says two things:
 
-| List | Meaning |
+| Reading | Meaning |
 |---|---|
-| `supported` | The datacenter can run this type. Stable. **This is the filter to use.** |
-| `available` | A live stock reading. Volatile, and wrong in both directions. Information, never a filter. |
-| `available_for_migration` | An existing server may be resized into it. Irrelevant when creating. |
+| **supported**: the location is listed under `locations` | It can run this type. Stable. **This is the filter to use.** |
+| `available` on that entry | A live stock reading. Volatile, and wrong in both directions. Information, never a filter. |
 
 🔴 **Do not filter on `available`.** Verified 2026-09-07 at `nbg1` by create-testing every candidate:
 
@@ -32,8 +31,8 @@ The `cx` line reads `available: false` in all three EU datacenters and **builds 
 cheapest x86 range on the platform and it is what the Inbox Insiders masking fleet actually runs, so
 a shortlist that drops it is a shortlist that quietly quadruples the bill.
 
-Filter on `supported`, intersected with a non-null-`deprecation` check. Never `server_types` on its
-own, and never a remembered list: Hetzner has renamed this line twice (`cx11`/`cx21`/`cx31`, then
+Filter on `supported`, intersected with a non-null-`deprecation` check. Never the
+`prices` list on its own, and never a remembered list: Hetzner has renamed this line twice (`cx11`/`cx21`/`cx31`, then
 `cx22`/`cx32`/`cx42`, now `cx23`/`cx33`/`cx43`), so any hardcoded type name in a document more than a
 few months old is probably gone.
 
@@ -85,15 +84,10 @@ vat = float(pricing["vat_rate"])
 ipv4 = next(float(p["price_monthly"]["gross"]) for t in pricing["primary_ips"]
             if t["type"] == "ipv4" for p in t["prices"] if p["location"] == LOCATION)
 
-sup, avail = set(), set()
-for dc in get("/datacenters")["datacenters"]:
-    if dc["location"]["name"] == LOCATION:
-        sup   |= set(dc["server_types"]["supported"])   # the filter
-        avail |= set(dc["server_types"]["available"])   # shown as a column only
-
 rows = []
 for t in get("/server_types?per_page=100")["server_types"]:
-    if t["id"] not in sup or t.get("deprecation"):
+    loc = next((l for l in t["locations"] if l["name"] == LOCATION), None)   # listed = supported
+    if not loc or loc.get("deprecation") or t.get("deprecation"):
         continue
     pr = next((p for p in t["prices"] if p["location"] == LOCATION), None)
     if not pr:
@@ -101,7 +95,7 @@ for t in get("/server_types?per_page=100")["server_types"]:
     rows.append((float(pr["price_monthly"]["gross"]), t["name"], t["cores"], t["cpu_type"],
                  int(t["memory"]), t["disk"], t["architecture"],
                  pr["included_traffic"] / 1024**4, float(pr["price_per_tb_traffic"]["gross"]),
-                 "yes" if t["id"] in avail else "NO"))
+                 "yes" if loc["available"] else "NO"))   # stock, a column only
 rows.sort()
 
 print(f"Location {LOCATION} | currency {cur} | VAT {vat*100:.0f}% | primary IPv4 {cur} {ipv4:.2f}/mo")
