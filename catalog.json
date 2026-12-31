@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generatedAt": "2026-10-18T02:11:02.105Z",
+  "generatedAt": "2026-12-31T17:23:20.529Z",
   "items": [
     {
       "id": "LGJ-graphics",
@@ -849,7 +849,7 @@
         "references/sizing-and-pricing.md",
         "references/teardown.md"
       ],
-      "version": "1.1",
+      "version": "1.2",
       "composesWell": [
         "n8n-self-hosting"
       ],
